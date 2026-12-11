@@ -1,0 +1,136 @@
+/* ===== Dr. Hossam Samy — personal site ===== */
+:root{
+  --ink:#152430;
+  --muted:#5d6f7c;
+  --line:#e5e1d8;
+  --bg:#fbfaf7;
+  --card:#ffffff;
+  --accent:#0f6b63;
+  --accent-soft:#eaf3f1;
+  --radius:14px;
+  --max:860px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans Arabic","Cairo","Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",sans-serif;
+  font-size:17px;
+  line-height:1.85;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img,svg{max-width:100%}
+
+/* header */
+.site-head{
+  max-width:var(--max);margin:0 auto;padding:22px 22px 0;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+}
+.brand{font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.brand:hover{text-decoration:none}
+.site-nav{display:flex;gap:18px;margin-inline-start:auto;font-size:15px;color:var(--muted)}
+.site-nav a{color:var(--muted)}
+.site-nav a:hover{color:var(--accent);text-decoration:none}
+.lang-switch{
+  font-size:14px;border:1px solid var(--line);border-radius:999px;
+  padding:5px 12px;color:var(--muted);background:#fff;
+}
+.lang-switch:hover{text-decoration:none;border-color:var(--accent);color:var(--accent)}
+
+/* layout */
+main{max-width:var(--max);margin:0 auto;padding:0 22px 70px}
+section{padding-top:52px}
+.hero{padding-top:46px}
+.eyebrow{
+  margin:0 0 6px;font-size:14px;letter-spacing:.08em;color:var(--accent);
+  font-weight:600;
+}
+h1{
+  margin:0;font-size:clamp(2.1rem,6vw,3.1rem);line-height:1.15;
+  letter-spacing:-.02em;font-weight:700;
+}
+.name-en{display:block;font-size:16px;font-weight:400;color:var(--muted);letter-spacing:.06em;margin-top:8px;text-align:start;unicode-bidi:isolate}
+.lead{margin:18px 0 0;font-size:1.06rem;color:#33454f;max-width:38em}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{
+  display:inline-block;background:var(--accent);color:#fff;border-radius:10px;
+  padding:11px 20px;font-weight:600;font-size:15px;border:1px solid var(--accent);
+}
+.btn:hover{text-decoration:none;filter:brightness(.94)}
+.btn.ghost{background:transparent;color:var(--accent)}
+
+h2{
+  margin:0 0 4px;font-size:1.35rem;letter-spacing:-.01em;
+}
+.sec-note{margin:0 0 22px;color:var(--muted);font-size:15px}
+section > p{max-width:44em}
+
+/* timeline */
+.timeline{list-style:none;margin:0;padding:0;border-inline-start:2px solid var(--line)}
+.timeline > li{position:relative;padding:0 22px 26px 0;padding-inline-start:22px;padding-inline-end:0}
+html[dir="rtl"] .timeline > li{padding:0 22px 26px 0}
+.timeline > li::before{
+  content:"";position:absolute;inset-inline-start:-7px;top:9px;width:12px;height:12px;
+  border-radius:50%;background:#fff;border:2px solid var(--accent);
+}
+.job-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.job-title{font-weight:700;font-size:1.05rem;margin:0}
+.job-org{color:var(--muted)}
+.job-when{color:var(--accent);font-size:14px;font-weight:600;white-space:nowrap}
+ul.bullets{margin:8px 0 0;padding-inline-start:20px;color:#3b4d58}
+ul.bullets li{margin:3px 0}
+
+/* skills */
+.skills{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.skill-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;
+}
+.skill-card h3{margin:0 0 8px;font-size:.98rem;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{
+  background:var(--accent-soft);color:#0c544e;border-radius:999px;
+  padding:3px 11px;font-size:14px;line-height:1.7;
+}
+
+/* articles */
+.empty-card{
+  background:var(--card);border:1px dashed #cfc9bd;border-radius:var(--radius);
+  padding:30px 24px;text-align:center;color:var(--muted);
+}
+.empty-card strong{display:block;color:var(--ink);font-size:1.02rem;margin-bottom:4px}
+.article-list{list-style:none;margin:0;padding:0}
+.article-list li{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 20px;margin-bottom:12px;
+}
+.article-list .date{display:block;font-size:13px;color:var(--muted)}
+
+/* contact */
+.contact{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 24px;
+}
+.contact p{margin:0 0 16px;color:#33454f}
+.contact .email{
+  font-weight:600;font-size:1.02rem;direction:ltr;display:inline-block;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+/* footer */
+footer{
+  max-width:var(--max);margin:0 auto;padding:26px 22px 40px;
+  border-top:1px solid var(--line);color:var(--muted);font-size:14px;
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center;
+}
+footer .spacer{margin-inline-start:auto}
+
+@media (max-width:560px){
+  body{font-size:16px}
+  .site-nav{display:none}
+  section{padding-top:40px}
+  .lead{font-size:1rem}
+}

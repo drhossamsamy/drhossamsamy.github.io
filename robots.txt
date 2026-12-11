@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://drhossamsamy.github.io/sitemap.xml
