@@ -200,8 +200,10 @@ def update_home(arts):
     <p class="reveal" style="text-align:center;margin-top:26px"><a class="btn ghost" href="articles/">كل المقالات (%d) <span class="arw">←</span></a></p>
   </section>''' % (chips, '\n'.join(card(a) for a in newest), len(arts))
     new = re.sub(r'  <section id="articles">.*?\n  </section>', block, s, count=1, flags=re.S)
-    assert new != s, 'home articles section not replaced'
-    open(p, 'w', encoding='utf-8').write(new)
+    if new == s:
+        print('home: no change')
+    else:
+        open(p, 'w', encoding='utf-8').write(new)
 
 
 def write_archive(arts):
