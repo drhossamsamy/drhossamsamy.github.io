@@ -1,48 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://drhossamsamy.github.io/</loc>
     <lastmod>2026-12-11</lastmod>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://drhossamsamy.github.io/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://drhossamsamy.github.io/en/"/>
-  </url>
-  <url>
-    <loc>https://drhossamsamy.github.io/en/</loc>
-    <lastmod>2026-12-11</lastmod>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://drhossamsamy.github.io/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://drhossamsamy.github.io/en/"/>
-  </url>
-  <url>
-    <loc>https://drhossamsamy.github.io/articles/inventory-count-blind-count.html</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://drhossamsamy.github.io/articles/reorder-point-consumption.html</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://drhossamsamy.github.io/articles/stagnant-stock.html</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://drhossamsamy.github.io/articles/custody-ledger-permits.html</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://drhossamsamy.github.io/articles/unified-procurement-medic.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://drhossamsamy.github.io/about.html</loc>
     <lastmod>2026-12-11</lastmod>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://drhossamsamy.github.io/about.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://drhossamsamy.github.io/en/about.html"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/en/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://drhossamsamy.github.io/en/about.html</loc>
     <lastmod>2026-12-11</lastmod>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://drhossamsamy.github.io/about.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://drhossamsamy.github.io/en/about.html"/>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/drug-mixing-home.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/burns-first-aid.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/opioid-toxicity.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/urine-test-reading.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/lactulose-liver.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/mouth-ulcers.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/inventory-count-blind-count.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/reorder-point-consumption.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/stagnant-stock.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/custody-ledger-permits.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/unified-procurement-medic.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.8</priority>
   </url>
 </urlset>
