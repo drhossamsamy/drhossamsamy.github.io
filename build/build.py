@@ -135,6 +135,10 @@ TAIL = '''
 '''
 
 
+def ar(n):
+    return str(n).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+
+
 def load_articles():
     arts = [dict(a, date=TODAY, date_label=DATE_LABEL) for a in SEED]
     for f in sorted(glob.glob(os.path.join(ROOT, 'build/content/*.json'))):
@@ -197,8 +201,8 @@ def update_home(arts):
 %s
     </ul>
 
-    <p class="reveal" style="text-align:center;margin-top:26px"><a class="btn ghost" href="articles/">كل المقالات (%d) <span class="arw">←</span></a></p>
-  </section>''' % (chips, '\n'.join(card(a) for a in newest), len(arts))
+    <p class="reveal" style="text-align:center;margin-top:26px"><a class="btn ghost" href="articles/">كل المقالات (%s) <span class="arw">←</span></a></p>
+  </section>''' % (chips, '\n'.join(card(a) for a in newest), ar(len(arts)))
     new = re.sub(r'  <section id="articles">.*?\n  </section>', block, s, count=1, flags=re.S)
     if new == s:
         print('home: no change')
@@ -212,8 +216,8 @@ def write_archive(arts):
         group = [a for a in arts if a['cat'] == c]
         if not group:
             continue
-        blocks.append('    <section id="%s" class="cat-block">\n      <h2>%s <span class="count">%d</span></h2>\n      <ul class="article-list">\n%s\n      </ul>\n    </section>'
-                      % (anchor, c, len(group), '\n'.join(card(a, prefix='') for a in group)))
+        blocks.append('    <section id="%s" class="cat-block">\n      <h2>%s <span class="count">%s</span></h2>\n      <ul class="article-list">\n%s\n      </ul>\n    </section>'
+                      % (anchor, c, ar(len(group)), '\n'.join(card(a, prefix='') for a in group)))
     page = '''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -262,7 +266,7 @@ def write_archive(arts):
 
 <main class="archive">
   <h1>كل المقالات</h1>
-  <p class="lead">%d مقال، مقسّمين على حسب الموضوع: الأدوية، الصحة العامة، صحة الطفل، التحاليل، وصيدلة ومخزون وإمداد طبي.</p>
+  <p class="lead">%s مقال، مقسّمين على حسب الموضوع: الأدوية، الصحة العامة، صحة الطفل، التحاليل، وصيدلة ومخزون وإمداد طبي.</p>
 %s
 </main>
 
@@ -274,7 +278,7 @@ def write_archive(arts):
 
 </body>
 </html>
-''' % (SITE, SITE, SITE, len(arts), '\n'.join(blocks))
+''' % (SITE, SITE, SITE, ar(len(arts)), '\n'.join(blocks))
     open(os.path.join(ROOT, 'articles', 'index.html'), 'w', encoding='utf-8').write(page)
 
 
