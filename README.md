@@ -3,8 +3,10 @@
 صفحة واحدة عربي (RTL) + نسخة إنجليزية، من غير أي مكتبات أو بناء. ارفع المجلد زي ما هو.
 
 ## الملفات
-- `index.html` — النسخة العربية (الصفحة الرئيسية)
-- `en/index.html` — النسخة الإنجليزية
+- `index.html` — الصفحة الرئيسية العربية (الاسم + المقالات)
+- `about.html` — صفحة النبذة والخبرة والمهارات (عربي)
+- `en/index.html` — الصفحة الرئيسية الإنجليزية
+- `en/about.html` — صفحة النبذة (إنجليزي)
 - `assets/style.css` — التنسيق (مشترك بين النسختين)
 - `assets/favicon.svg` — أيقونة المتصفح
 - `robots.txt` — يسمح لمحركات البحث بالدخول ويشير للخريطة
@@ -59,10 +61,13 @@ grep -rl 'drhossamsamy.github.io' . | xargs sed -i 's|https://drhossamsamy.githu
 ```
 3. ضيف رابط المقال في `sitemap.xml`.
 
+## هيكل الموقع
+الصفحة الرئيسية = الاسم + المقالات. النبذة والخبرة والمهارات في صفحة `about.html` منفصلة، متوصلة من زرار "نبذة" في القائمة.
+
 ## إضافة مقال — الخطوات
 1. انسخ `articles/article-template.html` لملف جديد، مثلًا `articles/inventory-basics.html`.
 2. غيّر العنوان والوصف والتاريخ والمحتوى، وشيل `<meta name="robots" content="noindex, follow">` (التمبلت معمول noindex عشان ما يتفهرسش).
-3. في `index.html` (وفي `en/index.html`) شيل التعليق اللي حوالين `<ul class="article-list">` وضيف:
+3. في `index.html` ضيف سطر جديد جوه `<ul class="article-list">`، وفي `en/index.html` ضيف المقابل له في نفس القسم:
 ```html
 <li>
   <span class="date">ديسمبر 2026</span>
