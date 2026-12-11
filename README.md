@@ -59,6 +59,19 @@ grep -rl 'drhossamsamy.github.io' . | xargs sed -i 's|https://drhossamsamy.githu
 ```
 3. ضيف رابط المقال في `sitemap.xml`.
 
+## إضافة مقال — الخطوات
+1. انسخ `articles/article-template.html` لملف جديد، مثلًا `articles/inventory-basics.html`.
+2. غيّر العنوان والوصف والتاريخ والمحتوى، وشيل `<meta name="robots" content="noindex, follow">` (التمبلت معمول noindex عشان ما يتفهرسش).
+3. في `index.html` (وفي `en/index.html`) شيل التعليق اللي حوالين `<ul class="article-list">` وضيف:
+```html
+<li>
+  <span class="date">ديسمبر 2026</span>
+  <a href="articles/inventory-basics.html">عنوان المقال</a>
+</li>
+```
+4. ضيف رابط المقال في `sitemap.xml`.
+5. ارفع التعديل (أو قولي وأنا أرفعه).
+
 ## ملاحظات
 - التواصل: الإيميل `thehoss251997@gmail.com` والرقم `+20 111 704 9852` (بموافقة د. حسام).
 - اسم المستشفى مذكور بشكل عام ("قطاع الرعاية الصحية الحكومي — المنيا") بناءً على طلبه، ومفيش أي بيانات مرضى أو تفاصيل داخلية.
