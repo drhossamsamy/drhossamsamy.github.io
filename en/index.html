@@ -50,6 +50,7 @@
     "@type": "CollegeOrUniversity",
     "name": "Minya University"
   },
+  "sameAs": ["https://www.youtube.com/channel/UCURRblUB_Vl7buhkZv_O52w"],
   "knowsLanguage": ["ar", "en"],
   "knowsAbout": [
     "Inventory management",
@@ -152,6 +153,71 @@
     </ul>
   </section>
 
+  <section id="videos">
+    <div class="sec-head reveal">
+      <h2>Videos</h2>
+    </div>
+    <p class="sec-note reveal">Short clips on medicines and store management from the <strong>Ph Hossam</strong> channel (in Arabic). Tap one to watch it here.</p>
+    <div class="video-grid reveal">
+        <article class="video-item">
+          <button class="video-btn" type="button" data-id="VcigxCfhj4M" aria-label="تشغيل: البرتقانة زهقت من سؤال فيتامين سي 🍊 | معلومة سريعة">
+            <img src="https://i.ytimg.com/vi/VcigxCfhj4M/oar2.jpg" alt="" loading="lazy" decoding="async" width="1080" height="1920">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+          <p class="video-title">البرتقانة زهقت من سؤال فيتامين سي 🍊 | معلومة سريعة</p>
+        </article>
+        <article class="video-item">
+          <button class="video-btn" type="button" data-id="opcSDIa8fdE" aria-label="تشغيل: الموزة وجوزها اللي بيزعل بسرعة 🍌 | معلومة سريعة">
+            <img src="https://i.ytimg.com/vi/opcSDIa8fdE/oar2.jpg" alt="" loading="lazy" decoding="async" width="1080" height="1920">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+          <p class="video-title">الموزة وجوزها اللي بيزعل بسرعة 🍌 | معلومة سريعة</p>
+        </article>
+        <article class="video-item">
+          <button class="video-btn" type="button" data-id="N1PxqxzaQYU" aria-label="تشغيل: مسكن بتاخده كل يوم وممكن يكون سبب وجع المعدة">
+            <img src="https://i.ytimg.com/vi/N1PxqxzaQYU/oar2.jpg" alt="" loading="lazy" decoding="async" width="1080" height="1920">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+          <p class="video-title">مسكن بتاخده كل يوم وممكن يكون سبب وجع المعدة</p>
+        </article>
+        <article class="video-item">
+          <button class="video-btn" type="button" data-id="pLvzhvcs9Ws" aria-label="تشغيل: أدوية الضغط — ليه مبتوقفش الدوا لوحدك | توعية دوائية">
+            <img src="https://i.ytimg.com/vi/pLvzhvcs9Ws/oar2.jpg" alt="" loading="lazy" decoding="async" width="1080" height="1920">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+          <p class="video-title">أدوية الضغط — ليه مبتوقفش الدوا لوحدك | توعية دوائية</p>
+        </article>
+        <article class="video-item">
+          <button class="video-btn" type="button" data-id="K1UIPgepxZs" aria-label="تشغيل: الأموكسيسيلين — ليه لازم تكمّل الكورس | توعية دوائية">
+            <img src="https://i.ytimg.com/vi/K1UIPgepxZs/oar2.jpg" alt="" loading="lazy" decoding="async" width="1080" height="1920">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+          <p class="video-title">الأموكسيسيلين — ليه لازم تكمّل الكورس | توعية دوائية</p>
+        </article>
+        <article class="video-item">
+          <button class="video-btn" type="button" data-id="4f4xZ6i62VQ" aria-label="تشغيل: الباراسيتامول — الغلطة اللي بتحرق الكبد | توعية دوائية">
+            <img src="https://i.ytimg.com/vi/4f4xZ6i62VQ/oar2.jpg" alt="" loading="lazy" decoding="async" width="1080" height="1920">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+          <p class="video-title">الباراسيتامول — الغلطة اللي بتحرق الكبد | توعية دوائية</p>
+        </article>
+    </div>
+    <p class="videos-more reveal"><a href="https://www.youtube.com/channel/UCURRblUB_Vl7buhkZv_O52w">All videos on YouTube →</a></p>
+    <div class="videos-cta">
+      <div class="yt-card reveal">
+        <div class="yt-body">
+          <div class="yt-badge" aria-hidden="true"></div>
+          <div>
+            <h3>Dr. Hossam Samy on YouTube (Ph Hossam)</h3>
+            <p>New short videos on medicines and store management. Subscribe to get the next ones.</p>
+          </div>
+        </div>
+        <div class="yt-actions">
+          <a class="btn light" href="https://www.youtube.com/channel/UCURRblUB_Vl7buhkZv_O52w?sub_confirmation=1">Subscribe to the channel</a>
+        </div>
+      </div>
+    </div>
+  </section>
   <section id="about-teaser">
     <div class="teaser reveal">
       <p>
@@ -198,6 +264,23 @@
   }, {rootMargin:'0px 0px -8% 0px', threshold:0.08});
   els.forEach(function(e){ io.observe(e); });
 })();
+
+/* فيديوهات: تحميل الـembed عند الضغط فقط (nocookie) */
+document.querySelectorAll('.video-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var id = btn.getAttribute('data-id');
+    if (!id || btn.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+    f.title = btn.getAttribute('aria-label') || 'YouTube video';
+    f.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    f.setAttribute('allowfullscreen','');
+    f.loading = 'lazy';
+    btn.innerHTML = '';
+    btn.appendChild(f);
+    btn.classList.add('playing');
+  });
+});
 </script>
 
 </body>
