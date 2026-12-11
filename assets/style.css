@@ -65,7 +65,7 @@ h1{
 h2{
   margin:0 0 4px;font-size:1.35rem;letter-spacing:-.01em;
 }
-.sec-note{margin:0 0 22px;color:var(--muted);font-size:15px}
+.sec-note{margin:10px 0 22px;color:var(--muted);font-size:15px}
 section > p{max-width:44em}
 
 /* timeline */
