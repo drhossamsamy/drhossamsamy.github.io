@@ -310,3 +310,10 @@ footer .spacer{margin-inline-start:auto}
   .yt-card{padding:24px 20px}
   .yt-card .yt-badge{width:48px;height:48px}
 }
+
+/* ---- comments ---- */
+.comments{margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+.comments h2{font-size:1.2rem;margin:0 0 10px}
+.comments .comments-intro{color:var(--muted);font-size:15px;line-height:1.8;margin:0 0 18px}
+.comments .comments-intro a{color:var(--copper);border-bottom:1px solid rgba(168,72,10,.35)}
+#waline{--waline-font-size:15px}

@@ -1,11 +1,11 @@
-/* Article comments (EchoThread). Loads after the page so it never delays first paint. */
+/* Article comments (Waline). Loads after the page so it never delays first paint. */
 (function () {
-  var SHORTNAME = 'drhossamsamy-github-io';
-  var API_KEY = 'Pbnqx39fRjWRyqRcIT02w3IrGle2npsqIv9EQx0frVY';
+  var SERVER = 'https://waline-comments.onrender.com';
   var css = '.comments{margin-top:48px;padding-top:28px;border-top:1px solid #e0d8c8}' +
     '.comments h2{font-size:1.2rem;margin:0 0 10px}' +
     '.comments .comments-intro{color:#4f636b;font-size:15px;line-height:1.8;margin:0 0 18px}' +
-    '.comments .comments-intro a{color:#a8480a;border-bottom:1px solid rgba(168,72,10,.35)}';
+    '.comments .comments-intro a{color:#a8480a;border-bottom:1px solid rgba(168,72,10,.35)}' +
+    '#waline{--waline-font-size:15px}';
 
   function start() {
     var section = document.getElementById('comments');
@@ -15,9 +15,7 @@
     document.head.appendChild(style);
 
     var host = document.createElement('div');
-    host.id = 'echothread';
-    host.setAttribute('data-shortname', SHORTNAME);
-    host.setAttribute('data-api-key', API_KEY);
+    host.id = 'waline';
 
     var old = document.getElementById('disqus_thread');
     if (old && old.parentNode) {
@@ -26,10 +24,16 @@
       section.appendChild(host);
     }
 
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://unpkg.com/@waline/client@v3/dist/waline.css';
+    document.head.appendChild(link);
+
     var s = document.createElement('script');
-    s.src = 'https://cdn.echothread.io/widget.js';
-    s.async = true;
-    (document.head || document.body).appendChild(s);
+    s.type = 'module';
+    s.textContent = 'import { init } from "https://unpkg.com/@waline/client@v3/dist/waline.js";' +
+      'init({ el: "#waline", serverURL: "' + SERVER + '", lang: "ar", requiredMeta: ["nick"], login: "disable", pageview: false, comment: true });';
+    document.head.appendChild(s);
   }
 
   if (document.readyState === 'loading') {
