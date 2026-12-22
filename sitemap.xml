@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://drhossamsamy.github.io/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://drhossamsamy.github.io/articles/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
@@ -24,6 +24,56 @@
     <loc>https://drhossamsamy.github.io/en/about.html</loc>
     <lastmod>2026-12-13</lastmod>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/paracetamol-dose-safety.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/ibuprofen-nsaids.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/levothyroxine-timing.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/metformin-guide.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/omeprazole-ppi.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/iron-tablets.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/vitamin-d-deficiency.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/atorvastatin-statins.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/prednisolone-steroids.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/cold-cough-medicines.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://drhossamsamy.github.io/articles/trastuzumab-herceptin.html</loc>
