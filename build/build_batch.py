@@ -338,6 +338,24 @@ def ensure_disclaimers():
     return n
 
 
+def fix_archive_reveal():
+    """The archive page ships .reveal cards but no observer script, so they stay invisible."""
+    p = os.path.join(ROOT, 'articles', 'index.html')
+    s = open(p, encoding='utf-8').read()
+    if 'IntersectionObserver' in s:
+        return
+    js = ("<script>\n(function(){\n"
+          "  var els = document.querySelectorAll('.reveal');\n"
+          "  if (!('IntersectionObserver' in window)) { els.forEach(function(e){e.classList.add('in');}); return; }\n"
+          "  var io = new IntersectionObserver(function(entries){\n"
+          "    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });\n"
+          "  }, {rootMargin:'0px 0px -8% 0px', threshold:0.08});\n"
+          "  els.forEach(function(e){ io.observe(e); });\n"
+          "})();\n</script>\n")
+    s = s.replace('</body>', js + '</body>', 1)
+    open(p, 'w', encoding='utf-8').write(s)
+
+
 def main():
     arts = load_articles()
     for a in arts:
@@ -345,6 +363,7 @@ def main():
             write_article(a, arts)
     update_home(arts)
     write_archive(arts)
+    fix_archive_reveal()
     write_sitemap(arts)
     fixed = ensure_disclaimers()
     print('articles total:', len(arts), '| generated pages:', sum(1 for a in arts if not a.get('built')),
