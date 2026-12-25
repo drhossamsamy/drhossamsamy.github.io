@@ -2,19 +2,29 @@
 """Generate /videos/ and /en/videos/ from the YouTube channel.
 
 Source of truth: the channel's uploads playlist (UU...), which lists every
-public video including Shorts, plus the RSS feed for publish dates.
+public video including Shorts, plus the RSS feed for publish dates and
+descriptions. Durations and the thumbnail variant come from
+build/videos-meta.json, refreshed from yt-dlp when it is installed.
 
 Run from the repo root:  python3 build/gen_videos.py
-It rewrites videos/index.html and en/videos/index.html only.
+It rewrites videos/index.html, en/videos/index.html and build/videos-meta.json.
+
+Each page carries VideoObject structured data, one entry per video, built only
+from the channel's own metadata: name, description, thumbnailUrl, uploadDate,
+duration, embedUrl. A video with no known date or description is listed but
+left out of the structured data (Google rejects an incomplete VideoObject).
 """
 from __future__ import annotations
 
 import html
 import json
 import re
+import shutil
+import subprocess
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
 from pathlib import Path
 
 CHANNEL_ID = "UCURRblUB_Vl7buhkZv_O52w"
@@ -22,6 +32,7 @@ CHANNEL_URL = f"https://www.youtube.com/channel/{CHANNEL_ID}"
 PLAYLIST_URL = f"https://www.youtube.com/playlist?list=UU{CHANNEL_ID[2:]}"
 FEED_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+META_FILE = "build/videos-meta.json"
 
 SERIES = [
     ("drugs", "أدوية", "Medicines",
@@ -113,16 +124,202 @@ def channel_videos() -> list[tuple[str, str]]:
     return videos
 
 
-def feed_dates() -> dict[str, str]:
-    ns = {"a": "http://www.w3.org/2005/Atom", "y": "http://www.youtube.com/xml/schemas/2015"}
+def feed_meta() -> dict[str, dict]:
+    """The 15 newest uploads: exact publish time (ISO 8601, with offset) and description."""
+    ns = {"a": "http://www.w3.org/2005/Atom",
+          "y": "http://www.youtube.com/xml/schemas/2015",
+          "media": "http://search.yahoo.com/mrss/"}
     root = ET.fromstring(fetch(FEED_URL).encode("utf-8"))
     out = {}
     for e in root.findall("a:entry", ns):
         vid = e.findtext("y:videoId", namespaces=ns)
+        if not vid:
+            continue
         pub = e.findtext("a:published", namespaces=ns)
-        if vid and pub:
-            out[vid] = pub[:10]
+        desc = e.findtext("media:group/media:description", namespaces=ns)
+        entry = {}
+        if pub:
+            entry["date"] = pub
+        if desc:
+            entry["description"] = desc
+        if entry:
+            out[vid] = entry
     return out
+
+
+def iso_utc(value: str) -> str:
+    """One timezone for every uploadDate: the same instant, written in UTC."""
+    try:
+        return datetime.fromisoformat(value).astimezone(timezone.utc).isoformat()
+    except (TypeError, ValueError):
+        return value
+
+
+def load_meta(path: Path) -> dict[str, dict]:
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"warning: {path} unreadable ({exc}); starting a fresh cache", file=sys.stderr)
+        return {}
+    videos = data.get("videos")
+    return videos if isinstance(videos, dict) else {}
+
+
+def save_meta(path: Path, meta: dict[str, dict]) -> bool:
+    payload = {
+        "note": ("YouTube metadata cache for build/gen_videos.py. Dates and descriptions "
+                 "are refreshed from the channel RSS feed; durations from yt-dlp when it is "
+                 "installed; thumb records which thumbnail file exists. Descriptions must "
+                 "match the video, so do not hand-edit them."),
+        "videos": {k: meta[k] for k in sorted(meta)},
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=1) + "\n"
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+def ytdlp_durations() -> dict[str, int]:
+    """Durations for the whole uploads playlist in one yt-dlp call, when it is installed."""
+    exe = shutil.which("yt-dlp")
+    if not exe:
+        print("note: yt-dlp not installed; durations come from build/videos-meta.json", file=sys.stderr)
+        return {}
+    try:
+        proc = subprocess.run([exe, "--flat-playlist", "-J", PLAYLIST_URL],
+                              capture_output=True, text=True, timeout=240)
+        data = json.loads(proc.stdout or "{}")
+    except Exception as exc:
+        print(f"note: yt-dlp duration refresh skipped ({exc})", file=sys.stderr)
+        return {}
+    out = {}
+    for e in data.get("entries") or []:
+        if e.get("id") and e.get("duration"):
+            try:
+                out[e["id"]] = int(e["duration"])
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
+def pick_thumb(vid: str) -> str:
+    """The best thumbnail file that actually exists for this video."""
+    for name in ("maxresdefault", "hqdefault"):
+        url = f"https://i.ytimg.com/vi/{vid}/{name}.jpg"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                if resp.status == 200 and resp.read(1):
+                    return name
+        except Exception:
+            continue
+    return "hqdefault"
+
+
+def iso_duration(seconds: int) -> str:
+    m, s = divmod(max(int(seconds), 0), 60)
+    h, m = divmod(m, 60)
+    out = "PT"
+    if h:
+        out += f"{h}H"
+    if m:
+        out += f"{m}M"
+    if s or out == "PT":
+        out += f"{s}S"
+    return out
+
+
+def clean_desc(text: str, limit: int = 300) -> str:
+    """The video's own description, first paragraph, no links, cut at a sentence end."""
+    t = re.split(r"\n\s*\n", (text or "").strip())[0]
+    t = re.sub(r"https?://\S+", "", t)
+    t = re.sub(r"\s+", " ", t).strip(" -\u2013\u2014\u060c,")
+    if len(t) <= limit:
+        return t
+    cut = t[:limit]
+    end = max(cut.rfind("."), cut.rfind("\u061f"), cut.rfind("!"))
+    if end >= limit * 0.5:
+        return cut[:end + 1].strip()
+    space = cut.rfind(" ")
+    return (cut[:space] if space > limit * 0.6 else cut).rstrip(" \u060c,;:")
+
+
+def video_object(vid: str, title: str, entry: dict, ar: bool) -> dict | None:
+    """One VideoObject, or None when the metadata Google requires is not available."""
+    date = (entry.get("date") or "").strip()
+    desc = clean_desc(entry.get("description") or "")
+    if not date or not desc:
+        return None
+    thumb = entry.get("thumb") or "hqdefault"
+    thumbs = [f"https://i.ytimg.com/vi/{vid}/{thumb}.jpg"]
+    if thumb != "oar2":
+        thumbs.append(f"https://i.ytimg.com/vi/{vid}/oar2.jpg")
+    vo = {
+        "@type": "VideoObject",
+        "name": title,
+        "description": desc,
+        "thumbnailUrl": thumbs,
+        "uploadDate": date,
+        "embedUrl": f"https://www.youtube-nocookie.com/embed/{vid}",
+        "url": f"https://www.youtube.com/watch?v={vid}",
+        "inLanguage": "ar",
+        "creator": {
+            "@type": "Person",
+            "name": "\u062f. \u062d\u0633\u0627\u0645 \u0633\u0627\u0645\u064a" if ar else "Dr. Hossam Samy",
+            "url": CHANNEL_URL,
+        },
+    }
+    dur = entry.get("duration")
+    if dur:
+        try:
+            vo["duration"] = iso_duration(int(dur))
+        except (TypeError, ValueError):
+            pass
+    return vo
+
+
+def build_ldjson(lang: str, groups: list[tuple[str, list[tuple[str, str]]]],
+                 total: int, meta: dict[str, dict], canonical: str,
+                 page_title: str, page_desc: str) -> tuple[str, list[str]]:
+    """CollectionPage + ItemList of VideoObjects. Returns (json, ids left out)."""
+    ar = lang == "ar"
+    items, skipped = [], []
+    pos = 0
+    for _, vids in groups:
+        for vid, title in vids:
+            pos += 1
+            vo = video_object(vid, title, meta.get(vid) or {}, ar)
+            if vo is None:
+                skipped.append(vid)
+                items.append({"@type": "ListItem", "position": pos,
+                              "url": f"https://www.youtube.com/watch?v={vid}", "name": title})
+            else:
+                items.append({"@type": "ListItem", "position": pos, "item": vo})
+    graph = [
+        {
+            "@type": "CollectionPage",
+            "@id": canonical + "#page",
+            "url": canonical,
+            "name": page_title,
+            "description": page_desc,
+            "inLanguage": lang,
+            "isPartOf": {"@type": "WebSite", "url": "https://drhossamsamy.github.io/"},
+            "mainEntity": {"@id": canonical + "#videos"},
+        },
+        {
+            "@type": "ItemList",
+            "@id": canonical + "#videos",
+            "numberOfItems": total,
+            "itemListElement": items,
+        },
+    ]
+    text = json.dumps({"@context": "https://schema.org", "@graph": graph},
+                      ensure_ascii=False, indent=1)
+    return text.replace("</", "<\\/"), skipped
 
 
 def classify(vid: str, title: str) -> str | None:
@@ -198,7 +395,8 @@ REVEAL_JS = """(function(){
 """
 
 
-def build_page(lang: str, groups: list[tuple[str, list[tuple[str, str]]]], total: int) -> str:
+def build_page(lang: str, groups: list[tuple[str, list[tuple[str, str]]]], total: int,
+               meta: dict[str, dict]) -> tuple[str, list[str]]:
     ar = lang == "ar"
     prefix = "../" if ar else "../../"
     if ar:
@@ -239,6 +437,7 @@ def build_page(lang: str, groups: list[tuple[str, list[tuple[str, str]]]], total
         jump = "Jump to"
 
     canonical = "https://drhossamsamy.github.io/videos/" if ar else "https://drhossamsamy.github.io/en/videos/"
+    ld_json, skipped = build_ldjson(lang, groups, total, meta, canonical, title, desc)
     nav_lines = []
     for href, label, active in nav:
         cls = ' class="active"' if active else ''
@@ -297,22 +496,7 @@ def build_page(lang: str, groups: list[tuple[str, list[tuple[str, str]]]], total
 <link rel="stylesheet" href="{prefix}assets/style.css">
 {PAGE_CSS}<script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
-{{
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  "name": "{title}",
-  "url": "{canonical}",
-  "inLanguage": "{lang}",
-  "about": "{"فيديوهات قصيرة عن الأدوية وإدارة المخازن" if ar else "Short videos on medicines and store management"}",
-  "isPartOf": {{"@type": "WebSite", "url": "https://drhossamsamy.github.io/"}},
-  "mainEntity": {{
-    "@type": "ItemList",
-    "numberOfItems": {total},
-    "itemListElement": [
-{chr(10).join(f'      {{"@type": "ListItem", "position": {i + 1}, "url": "https://www.youtube.com/watch?v={vid}", "name": {json.dumps(t, ensure_ascii=False)}}}' + ("," if i + 1 < total else "") for i, (vid, t) in enumerate([x for _, items in groups for x in items]))}
-    ]
-  }}
-}}
+{ld_json}
 </script>
 </head>
 <body class="videos-page">
@@ -378,12 +562,31 @@ def build_page(lang: str, groups: list[tuple[str, list[tuple[str, str]]]], total
 {REVEAL_JS}{PLAY_JS}</script>
 </body>
 </html>
-"""
+""", skipped
 
 
 def main() -> None:
     videos = channel_videos()
-    dates = feed_dates()
+    feed = feed_meta()
+    root = Path(__file__).resolve().parent.parent
+    meta_path = root / META_FILE
+    meta = load_meta(meta_path)
+
+    durations = ytdlp_durations()
+    for vid, _title in videos:
+        entry = meta.setdefault(vid, {})
+        fresh = feed.get(vid) or {}
+        if fresh.get("date"):
+            entry["date"] = fresh["date"]
+        if fresh.get("description"):
+            entry["description"] = fresh["description"]
+        if entry.get("date"):
+            entry["date"] = iso_utc(entry["date"])
+        if vid in durations:
+            entry["duration"] = durations[vid]
+        if not entry.get("thumb"):
+            entry["thumb"] = pick_thumb(vid)
+
     groups_map: dict[str, list[tuple[str, str]]] = {k: [] for k, *_ in SERIES}
     for vid, title in videos:
         key = classify(vid, title)
@@ -393,23 +596,32 @@ def main() -> None:
     groups = [(k, groups_map[k]) for k, *_ in SERIES if groups_map[k]]
     total = sum(len(items) for _, items in groups)
 
-    root = Path(__file__).resolve().parent.parent
-    changed = []
+    changed, skipped = [], set()
     for lang, rel in (("ar", "videos/index.html"), ("en", "en/videos/index.html")):
         path = root / rel
-        page = build_page(lang, groups, total)
+        page, missing = build_page(lang, groups, total, meta)
+        skipped.update(missing)
         old = path.read_text(encoding="utf-8") if path.exists() else ""
         if old != page:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(page, encoding="utf-8")
             changed.append(rel)
 
+    if save_meta(meta_path, meta):
+        changed.append(META_FILE)
+
+    with_data = total - len(skipped)
     print(f"videos: {total} across {len(groups)} series "
           f"({', '.join(f'{k}={len(v)}' for k, v in groups)})")
+    print(f"structured data: {with_data} VideoObject entries on each page")
+    if skipped:
+        print(f"WARNING: {len(skipped)} video(s) listed without structured data "
+              f"(no upload date or description known): {', '.join(sorted(skipped))}",
+              file=sys.stderr)
     print("updated: " + (", ".join(changed) if changed else "nothing (already current)"))
     print("latest six (for the homepage strip):")
     for vid, title in videos[:6]:
-        print(f"  {vid}  {title}  {dates.get(vid, '')}")
+        print(f"  {vid}  {title}  {(meta.get(vid) or {}).get('date', '')[:10]}")
 
 
 if __name__ == "__main__":

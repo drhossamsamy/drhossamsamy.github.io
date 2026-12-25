@@ -290,7 +290,9 @@ def write_archive(arts):
 
 
 def write_sitemap(arts):
-    urls = [('/', '1.0', TODAY), ('/about.html', '0.8', TODAY), ('/articles/', '0.9', TODAY), ('/en/', '0.7', TODAY), ('/en/about.html', '0.6', TODAY)]
+    urls = [('/', '1.0', TODAY), ('/about.html', '0.8', TODAY), ('/articles/', '0.9', TODAY),
+            ('/videos/', '0.9', TODAY), ('/en/', '0.7', TODAY), ('/en/about.html', '0.6', TODAY),
+            ('/en/videos/', '0.7', TODAY)]
     urls += [('/articles/%s.html' % a['slug'], '0.8', a['date']) for a in arts]
     body = '\n'.join('  <url>\n    <loc>%s%s</loc>\n    <lastmod>%s</lastmod>\n    <priority>%s</priority>\n  </url>' % (SITE, u, lastmod, p) for u, p, lastmod in urls)
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % body
