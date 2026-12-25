@@ -338,6 +338,30 @@ def ar_num(n: int) -> str:
     return str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
 
 
+def update_homepage_video_counts(root: Path, total: int) -> list[str]:
+    """Keep homepage links in sync with the generated video listing count."""
+    patterns = {
+        "index.html": re.compile(
+            r'(<a href="videos/">كل الفيديوهات \()[٠-٩0-9]+(\) ←</a>)'
+        ),
+        "en/index.html": re.compile(
+            r'(<a href="videos/">All videos \()[0-9]+(\) →</a>)'
+        ),
+    }
+    changed = []
+    for rel, pattern in patterns.items():
+        path = root / rel
+        text = path.read_text(encoding="utf-8")
+        count = ar_num(total) if rel == "index.html" else str(total)
+        updated, replacements = pattern.subn(lambda m: m.group(1) + count + m.group(2), text, count=1)
+        if replacements != 1:
+            raise SystemExit(f"Could not find the homepage video count link in {rel}")
+        if updated != text:
+            path.write_text(updated, encoding="utf-8")
+            changed.append(rel)
+    return changed
+
+
 entry_lookup: dict[str, dict] = {}
 
 
@@ -957,6 +981,7 @@ def main() -> None:
     total = sum(len(items) for _, items in groups)
 
     changed, skipped = [], set()
+    changed.extend(update_homepage_video_counts(root, total))
     for lang, rel in (("ar", "videos/index.html"), ("en", "en/videos/index.html")):
         path = root / rel
         page, missing = build_page(lang, groups, total, meta)
