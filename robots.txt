@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://drhossamsamy.github.io/sitemap.xml
+Sitemap: https://drhossamsamy.github.io/sitemap-videos.xml
 # last reviewed 2026-12-14
