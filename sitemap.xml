@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://drhossamsamy.github.io/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://drhossamsamy.github.io/articles/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
@@ -36,6 +36,16 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://drhossamsamy.github.io/articles/propofol-storage-handling.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/adrenaline-anaphylaxis-store.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://drhossamsamy.github.io/articles/oxytocin-storage-handling.html</loc>
     <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
@@ -46,8 +56,23 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://drhossamsamy.github.io/articles/noradrenaline-infusion-handling.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/atracurium-neuromuscular-blocker.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://drhossamsamy.github.io/articles/vincristine-high-alert.html</loc>
     <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/carboplatin-handling.html</loc>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -56,8 +81,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://drhossamsamy.github.io/articles/irinotecan-handling.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://drhossamsamy.github.io/articles/vancomycin-reconstitution.html</loc>
     <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/fluorouracil-handling.html</loc>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -71,8 +106,23 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://drhossamsamy.github.io/articles/zoledronic-acid-handling.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://drhossamsamy.github.io/articles/factor-viii-immunate.html</loc>
     <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/goserelin-zoladex-implant.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/filgrastim-cold-chain.html</loc>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -81,8 +131,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://drhossamsamy.github.io/articles/cefepime-reconstitution.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://drhossamsamy.github.io/articles/ivig-storage-handling.html</loc>
     <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/albumin-blood-product.html</loc>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -91,8 +151,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://drhossamsamy.github.io/articles/mannitol-crystallisation.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://drhossamsamy.github.io/articles/teething-baby.html</loc>
     <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/emicizumab-hemlibra-cold-chain.html</loc>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -103,6 +173,11 @@
   <url>
     <loc>https://drhossamsamy.github.io/articles/lipid-profile.html</loc>
     <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://drhossamsamy.github.io/articles/magnesium-sulphate-high-alert.html</loc>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
