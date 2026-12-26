@@ -114,8 +114,8 @@ HEAD = '''<!doctype html>
   "inLanguage": "ar",
   "image": {og_image_json},
   "articleSection": {cat_json},
-  "author": {{"@type": "Person", "name": "حسام سامي", "url": "{site}/"}},
-  "publisher": {{"@type": "Person", "name": "حسام سامي"}},
+  "author": {{"@type": "Person", "name": "د. حسام سامي", "jobTitle": "صيدلي، مدير إدارة الإمداد بمستشفى التأمين الصحي بالمنيا", "url": "{site}/about.html"}},
+  "publisher": {{"@type": "Person", "name": "د. حسام سامي"}},
   "mainEntityOfPage": "{site}/articles/{slug}.html"
 }}
 </script>
@@ -135,6 +135,8 @@ HEAD = '''<!doctype html>
 <main class="post">
   <h1>{title}</h1>
   <p class="meta">{date_label} · {cat} · د. حسام سامي</p>
+  <p class="meta byline">د. حسام سامي — صيدلي، مدير إدارة الإمداد بمستشفى التأمين الصحي بالمنيا · <a href="../author/">نبذة عن الكاتب</a></p>
+  <p class="meta updated">آخر تحديث: {date_label_full}</p>
 
 {body}
 {disclaimer}
@@ -196,7 +198,7 @@ def write_article(a, arts):
     img = a.get('img')
     og_image = '%s/%s' % (SITE, img.lstrip('/')) if img else '%s/assets/og-cover.png' % SITE
     page = HEAD.format(title=a['title'], desc=a['desc'], slug=a['slug'], site=SITE, date=a['date'],
-                       date_label=a['date_label'], cat=a['cat'], body=a['body'].strip(),
+                       date_label=a['date_label'], date_label_full=a.get('date_label_full', '٢٦ ديسمبر ٢٠٢٦'), cat=a['cat'], body=a['body'].strip(),
                        disclaimer=DISCLAIMER, title_json=j(a['title']), desc_json=j(a['desc']),
                        cat_json=j(a['cat']), og_image=og_image, og_image_json=j(og_image))
     page += TAIL.format(related=related)
