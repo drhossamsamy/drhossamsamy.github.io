@@ -114,7 +114,7 @@ HEAD = '''<!doctype html>
   "inLanguage": "ar",
   "image": {og_image_json},
   "articleSection": {cat_json},
-  "author": {{"@type": "Person", "name": "د. حسام سامي", "jobTitle": "صيدلي، مدير إدارة الإمداد بمستشفى التأمين الصحي بالمنيا", "url": "{site}/about.html"}},
+  "author": {{"@type": "Person", "name": "د. حسام سامي", "jobTitle": "صيدلي، مدير إدارة الإمداد بمستشفى التأمين الصحي بالمنيا", "url": "{site}/author/"}},
   "publisher": {{"@type": "Person", "name": "د. حسام سامي"}},
   "mainEntityOfPage": "{site}/articles/{slug}.html"
 }}
