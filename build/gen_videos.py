@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Generate /videos/ and /en/videos/ from the YouTube channel.
+"""Generate the channel's video listings and watch pages, and keep the homepage strip/counts and sitemap entries in sync.
 
-Source of truth: the channel's uploads playlist (UU...), which lists every
-public video including Shorts, plus the RSS feed for publish dates and
-descriptions. Durations and the thumbnail variant come from
-build/videos-meta.json, refreshed from yt-dlp when it is installed.
+Source of truth: the uploads playlist for all public videos, plus channel RSS
+for newest-first homepage order, exact titles, publish dates and descriptions.
+Durations and thumbnail variants come from build/videos-meta.json, refreshed
+from yt-dlp when it is installed.
 
 Run from the repo root:  python3 build/gen_videos.py
-It rewrites videos/index.html, en/videos/index.html and build/videos-meta.json.
+It rewrites both video listings, each watch page, the video sitemap and metadata
+cache, and ensures both listings stay present in sitemap.xml.
 
-Each page carries VideoObject structured data, one entry per video, built only
-from the channel's own metadata: name, description, thumbnailUrl, uploadDate,
-duration, embedUrl. A video with no known date or description is listed but
-left out of the structured data (Google rejects an incomplete VideoObject).
+Each listing carries VideoObject structured data built from channel metadata.
+Videos with missing dates or descriptions stay listed but are omitted from
+structured data rather than emitting incomplete objects.
 """
 from __future__ import annotations
 
@@ -125,19 +125,23 @@ def channel_videos() -> list[tuple[str, str]]:
 
 
 def feed_meta() -> dict[str, dict]:
-    """The 15 newest uploads: exact publish time (ISO 8601, with offset) and description."""
+    """The 15 newest uploads in RSS order, with title, date and description."""
     ns = {"a": "http://www.w3.org/2005/Atom",
           "y": "http://www.youtube.com/xml/schemas/2015",
           "media": "http://search.yahoo.com/mrss/"}
     root = ET.fromstring(fetch(FEED_URL).encode("utf-8"))
+    # Keep insertion order: the RSS feed is newest first, which drives the home strips.
     out = {}
     for e in root.findall("a:entry", ns):
         vid = e.findtext("y:videoId", namespaces=ns)
         if not vid:
             continue
+        title = e.findtext("a:title", namespaces=ns)
         pub = e.findtext("a:published", namespaces=ns)
         desc = e.findtext("media:group/media:description", namespaces=ns)
         entry = {}
+        if title:
+            entry["title"] = title.strip()
         if pub:
             entry["date"] = pub
         if desc:
@@ -360,6 +364,115 @@ def update_homepage_video_counts(root: Path, total: int) -> list[str]:
             path.write_text(updated, encoding="utf-8")
             changed.append(rel)
     return changed
+
+
+def update_homepage_video_tiles(root: Path, latest: list[tuple[str, str]]) -> list[str]:
+    """Render the newest RSS videos into both homepages without touching their handlers."""
+    if len(latest) != 6:
+        raise SystemExit(f"Expected six homepage videos, got {len(latest)}")
+    start_marker = '<div class="video-grid reveal">'
+    end_marker = '    </div>\n    <p class="videos-more reveal">'
+    changed = []
+    expected_ids = [vid for vid, _ in latest]
+    for rel in ("index.html", "en/index.html"):
+        path = root / rel
+        text = path.read_text(encoding="utf-8")
+        if text.count(start_marker) != 1 or text.count(end_marker) != 1:
+            raise SystemExit(f"Could not locate the homepage video grid in {rel}")
+        handler_marker = "document.querySelectorAll('.video-btn')"
+        if handler_marker not in text or "https://www.youtube-nocookie.com/embed/" not in text:
+            raise SystemExit(f"The existing nocookie click handler is missing in {rel}")
+        handler_before = text[text.index(handler_marker):]
+        start = text.index(start_marker) + len(start_marker)
+        end = text.index(end_marker, start)
+        cards = []
+        for vid, title in latest:
+            if not re.fullmatch(r"[A-Za-z0-9_-]{11}", vid):
+                raise SystemExit(f"Invalid YouTube video ID from RSS: {vid!r}")
+            safe_title = html.escape(title.strip(), quote=True)
+            cards.append(
+                '        <article class="video-item">\n'
+                f'          <button class="video-btn" type="button" data-id="{vid}" aria-label="تشغيل: {safe_title}">\n'
+                f'            <img src="https://i.ytimg.com/vi/{vid}/oar2.jpg" alt="" loading="lazy" decoding="async" width="1080" height="1920">\n'
+                '            <span class="play" aria-hidden="true"></span>\n'
+                '          </button>\n'
+                f'          <p class="video-title">{safe_title}</p>\n'
+                '        </article>'
+            )
+        updated = text[:start] + "\n" + "\n".join(cards) + "\n" + text[end:]
+        grid_end = updated.index(end_marker, start)
+        grid = updated[start:grid_end]
+        actual_ids = re.findall(r'<button class="video-btn"[^>]*data-id="([^"]+)"', grid)
+        thumb_ids = re.findall(r'<img src="https://i\.ytimg\.com/vi/([^/]+)/oar2\.jpg"', grid)
+        if actual_ids != expected_ids or thumb_ids != expected_ids:
+            raise SystemExit(f"Homepage tile validation failed in {rel}")
+        if updated[updated.index(handler_marker):] != handler_before:
+            raise SystemExit(f"The video click handler changed in {rel}")
+        if updated != text:
+            path.write_text(updated, encoding="utf-8")
+            changed.append(rel)
+    return changed
+
+
+def newest_feed_videos(videos: list[tuple[str, str]], feed: dict[str, dict], count: int = 6) -> list[tuple[str, str]]:
+    """Pick the newest eligible videos in RSS order, with the RSS title for each tile."""
+    playlist_titles = dict(videos)
+    latest = []
+    for vid, details in feed.items():
+        playlist_title = playlist_titles.get(vid)
+        if not playlist_title or classify(vid, playlist_title) is None:
+            continue
+        title = (details.get("title") or playlist_title).strip()
+        if not title:
+            continue
+        latest.append((vid, title))
+        if len(latest) == count:
+            return latest
+    raise SystemExit(f"RSS did not provide {count} eligible videos also present in the uploads playlist")
+
+
+def ensure_video_listing_urls(root: Path) -> bool:
+    """Restore the two generated video listings in the main sitemap if either is missing."""
+    path = root / "sitemap.xml"
+    if not path.exists():
+        raise SystemExit("sitemap.xml is missing; refusing to generate without its video listing URLs")
+    text = path.read_text(encoding="utf-8")
+    try:
+        parsed = ET.fromstring(text)
+    except ET.ParseError as exc:
+        raise SystemExit(f"sitemap.xml is not valid XML: {exc}") from exc
+    if parsed.tag.rsplit("}", 1)[-1] != "urlset":
+        raise SystemExit("sitemap.xml root element is not urlset")
+    namespace = parsed.tag[1:].split("}", 1)[0] if parsed.tag.startswith("{") else ""
+    loc_tag = f"{{{namespace}}}loc" if namespace else "loc"
+    existing = {node.text.strip() for node in parsed.iter(loc_tag) if node.text}
+    required = [
+        "https://drhossamsamy.github.io/videos/",
+        "https://drhossamsamy.github.io/en/videos/",
+    ]
+    missing = [url for url in required if url not in existing]
+    if not missing:
+        return False
+
+    root_open = text.find("<urlset")
+    close_at = text.rfind("</urlset>")
+    if root_open < 0 or close_at < 0:
+        raise SystemExit("Could not locate the sitemap.xml urlset element")
+    line_start = text.rfind("\n", 0, close_at) + 1
+    blocks = "".join(
+        "  <url>\n    <loc>" + html.escape(url, quote=False) + "</loc>\n  </url>\n"
+        for url in missing
+    )
+    updated = text[:line_start] + blocks + text[line_start:]
+    try:
+        verified = ET.fromstring(updated)
+    except ET.ParseError as exc:
+        raise SystemExit(f"Adding video listing URLs made sitemap.xml invalid: {exc}") from exc
+    after = {node.text.strip() for node in verified.iter(loc_tag) if node.text}
+    if not set(required).issubset(after):
+        raise SystemExit("sitemap.xml validation failed after adding video listing URLs")
+    path.write_text(updated, encoding="utf-8")
+    return True
 
 
 entry_lookup: dict[str, dict] = {}
@@ -980,8 +1093,10 @@ def main() -> None:
     groups = [(k, groups_map[k]) for k, *_ in SERIES if groups_map[k]]
     total = sum(len(items) for _, items in groups)
 
+    home_tiles = newest_feed_videos(videos, feed)
     changed, skipped = [], set()
     changed.extend(update_homepage_video_counts(root, total))
+    changed.extend(update_homepage_video_tiles(root, home_tiles))
     for lang, rel in (("ar", "videos/index.html"), ("en", "en/videos/index.html")):
         path = root / rel
         page, missing = build_page(lang, groups, total, meta)
@@ -995,6 +1110,8 @@ def main() -> None:
     changed.extend(write_video_pages(root, groups, meta))
     if write_video_sitemap(root, groups, meta):
         changed.append("sitemap-videos.xml")
+    if ensure_video_listing_urls(root):
+        changed.append("sitemap.xml")
 
     if save_meta(meta_path, meta):
         changed.append(META_FILE)
@@ -1010,7 +1127,7 @@ def main() -> None:
               file=sys.stderr)
     print("updated: " + (", ".join(changed) if changed else "nothing (already current)"))
     print("latest six (for the homepage strip):")
-    for vid, title in videos[:6]:
+    for vid, title in home_tiles:
         print(f"  {vid}  {title}  {(meta.get(vid) or {}).get('date', '')[:10]}")
 
 
