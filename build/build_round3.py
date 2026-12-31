@@ -64,6 +64,7 @@ HEAD = '''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1920247251502629" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | د. حسام سامي</title>
 <meta name="description" content="{desc}">
@@ -256,6 +257,7 @@ def write_archive(arts):
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1920247251502629" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>كل المقالات | د. حسام سامي</title>
 <meta name="description" content="كل مقالات د. حسام سامي: أدوية وصحة عامة وصحة الطفل وتحاليل، وصيدلة ومخزون وإمداد طبي.">

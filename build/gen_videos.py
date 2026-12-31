@@ -689,6 +689,7 @@ def build_video_page(lang: str, vid: str, title: str, entry: dict, series_name: 
 <html lang="{lang}" dir="{"rtl" if ar else "ltr"}">
 <head>
 <meta charset="utf-8">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1920247251502629" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{t} | {"د. حسام سامي" if ar else "Dr. Hossam Samy"}</title>
 <meta name="description" content="{short}">
@@ -964,6 +965,7 @@ def build_page(lang: str, groups: list[tuple[str, list[tuple[str, str]]]], total
 <html lang="{"ar" if ar else "en"}" dir="{"rtl" if ar else "ltr"}">
 <head>
 <meta charset="utf-8">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1920247251502629" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
