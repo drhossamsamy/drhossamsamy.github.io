@@ -764,6 +764,7 @@ def build_video_page(lang: str, vid: str, title: str, entry: dict, series_name: 
   <span>© <span id="year">2026</span> {"د. حسام سامي" if ar else "Dr. Hossam Samy"}</span>
   <span class="spacer"></span>
   <a href="{root}">{labels['home']}</a>
+  <a href="../privacy.html">{"سياسة الخصوصية" if ar else "Privacy policy"}</a>
   <a href="{listing}">{labels['videos']}</a>
 </footer>
 </body>
